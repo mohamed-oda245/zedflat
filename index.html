@@ -4995,7 +4995,7 @@ var PANO={'zed-01-lobby':'zed-01-lobby.jpg','zed-02-living':'zed-02-living.jpg',
 var panoMesh=null,panoMat=null,panoCur=null,panoCache={};
 function ensurePano(){
   if(panoMesh)return;
-  panoMat=new THREE.MeshBasicMaterial({color:0x141416,side:THREE.BackSide});
+  panoMat=new THREE.MeshBasicMaterial({color:0x141416,side:THREE.BackSide,fog:false});
   panoMesh=new THREE.Mesh(new THREE.SphereGeometry(30,48,32),panoMat);
   panoMesh.scale.x=-1;panoMesh.visible=false;scene.add(panoMesh);
 }
@@ -5012,18 +5012,19 @@ function prefetchNext(id){
     if(d<bd){bd=d;best=r2.id;}}
   if(best&&!panoCache[best]){var im=new Image();im.src=PANO[best];}
 }
+function hideModel(){for(var i=0;i<scene.children.length;i++){var c=scene.children[i];if(c!==panoMesh)c.visible=false;}}
 function showPano(r){
   if(!r||!PANO[r.id])return;
   ensurePano();
-  if(panoCur===r.id){panoMesh.visible=true;return;}
+  if(panoCur===r.id){panoMesh.visible=true;hideModel();return;}
   panoCur=r.id;
   var t=panoCache[r.id];
-  if(t){panoMat.map=t;panoMat.color.set(0xffffff);panoMat.needsUpdate=true;panoMesh.visible=true;}
+  if(t){panoMat.map=t;panoMat.color.set(0xffffff);panoMat.needsUpdate=true;panoMesh.visible=true;hideModel();}
   else{
     panoMesh.visible=false;
     new THREE.TextureLoader().load(PANO[r.id],function(tx){
       tx.colorSpace=THREE.SRGBColorSpace;panoCache[r.id]=tx;
-      if(panoCur===r.id){panoMat.map=tx;panoMat.color.set(0xffffff);panoMat.needsUpdate=true;panoMesh.visible=true;}
+      if(panoCur===r.id){panoMat.map=tx;panoMat.color.set(0xffffff);panoMat.needsUpdate=true;panoMesh.visible=true;hideModel();}
     });
   }
   prefetchNext(r.id);
