@@ -52,7 +52,7 @@ var glide=null,fpsT=0,fpsN=0;
 
 function groundTex(){
   var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');
-  g.fillStyle='#cfc6b4';g.fillRect(0,0,512,512);
+  g.fillStyle='#b9b09c';g.fillRect(0,0,512,512);
   g.fillStyle='#b9b3a1';for(var i=0;i<26;i++){g.fillRect((i*97)%512,(i*151)%512,60,26);}
   g.fillStyle='#8fa07a';for(var j=0;j<18;j++){g.beginPath();g.arc((j*83)%512,(j*137)%512,26,0,6.3);g.fill();}
   g.strokeStyle='#a9a396';g.lineWidth=10;
@@ -68,11 +68,11 @@ function buildWorld(){
   camera=new THREE.PerspectiveCamera(60,1,0.1,900);
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.88;
   renderer.outputEncoding=THREE.sRGBEncoding;
   document.getElementById('stage').appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x9a938a,0.85));
-  var sun=new THREE.DirectionalLight(0xfff3e0,0.9); sun.position.set(60,90,40); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9a938a,0.5));
+  var sun=new THREE.DirectionalLight(0xfff3e0,0.75); sun.position.set(60,90,40); scene.add(sun);
 
   // ground (placeholder for the developer aerial)
   var gm=new THREE.MeshStandardMaterial({map:groundTex(),roughness:1});
@@ -279,6 +279,8 @@ function frame(){
       if(msg!==hintEl.getAttribute('data-m')){hintEl.setAttribute('data-m',msg);hintEl.textContent=msg;hintEl.style.opacity=msg?'1':'0';}}
     if(ring)ring.material.opacity=0.55+0.25*Math.sin(performance.now()*0.0022);
   }
+  for(var di=0;di<doors.length;di++){var dd=doors[di],tt=dd.userData.target||0,hh=dd.userData.hinge;
+    if(hh)hh.rotation.y+=(tt-hh.rotation.y)*Math.min(1,dt*9);}
   renderer.render(scene,camera);
   fpsN++;fpsT+=dt;
   if(fpsT>0.5){if(fpsEl)fpsEl.textContent=Math.round(fpsN/fpsT)+' fps · '+state;fpsT=0;fpsN=0;}
