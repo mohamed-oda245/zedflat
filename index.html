@@ -5061,8 +5061,10 @@ function goRoom(i){var r=rooms[i];if(!r)return;
  if(bd){
   var ux=bd.x-cx, uz=bd.z-cz, ul=Math.sqrt(ux*ux+uz*uz)||1; ux/=ul; uz/=ul;
   pos.x=cx-ux*0.9; pos.z=cz-uz*0.9;
-  if(!inside(pos.x,pos.z)){pos.x=cx;pos.z=cz;}
-  yaw=yawT=Math.atan2(-(bd.x-pos.x),-(bd.z-pos.z));
+  if(!inside(pos.x,pos.z)||roomAt(pos.x,pos.z)!==r){pos.x=cx;pos.z=cz;}
+  var dy=Math.atan2(-(bd.x-pos.x),-(bd.z-pos.z));
+  /* the lobby opens on its door; every other room opens on the room itself, door behind you */
+  yaw=yawT=(r.id==='zed-01-lobby')?dy:dy+Math.PI;
  }else{pos.x=cx;pos.z=cz;yaw=yawT=(r.w>=r.d)?Math.PI/2:0;}
  pitch=pitchT=0;paintRoom(r);
  var el=document.querySelectorAll('#rooms button');for(var k=0;k<el.length;k++)el[k].className=(k===i?'on':'');}
